@@ -49,7 +49,7 @@
 				changed = true;
 			}
 		}
-		return { html: changed ? doc.body.innerHTML : html, changed, counts };
+		return { html: changed ? doc.head.innerHTML + doc.body.innerHTML : html, changed, counts };
 	}
 
 	// Returns { out: { text?, html? }, counts } or null when nothing needed cleaning.
@@ -111,7 +111,7 @@
 		return { text: sel.toString(), html };
 	}
 
-	window.addEventListener('copy', (e) => {
+	function onCopy(e) {
 		if (!active() || !e.clipboardData) return;
 		// If the page already put its own data on the clipboard, clean that;
 		// otherwise clean what the browser was about to copy.
@@ -127,7 +127,13 @@
 		if (html) e.clipboardData.setData('text/html', html);
 		e.preventDefault();
 		report(res.counts);
-	});
+	}
+	// Re-added during the capture phase of every copy, so it runs after any
+	// handler the page has put on window in the meantime and sees its data.
+	window.addEventListener('copy', () => {
+		window.removeEventListener('copy', onCopy);
+		window.addEventListener('copy', onCopy);
+	}, true);
 
 	// ------------------------------------------------------------------ toast
 

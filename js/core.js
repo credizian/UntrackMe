@@ -9,7 +9,7 @@
 	// Parameters that are safe to remove on any site. Affiliate tags are left
 	// alone on purpose: removing them breaks cashback and creator revenue.
 	const GLOBAL_PARAMS = [
-		// Urchin / Google Analytics campaign tags (any other utm_* is caught by prefix in JS)
+		// Urchin / Google Analytics campaign tags (the copy features also catch any other utm_* by prefix)
 		'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
 		'utm_name', 'utm_cid', 'utm_reader', 'utm_viz_id', 'utm_pubreferrer', 'utm_swu',
 		'utm_social', 'utm_social-type', 'utm_brand', 'utm_source_platform',
@@ -111,7 +111,7 @@
 		enabled: true,
 		stripParams: true,      // clean links while browsing
 		customParams: [],       // extra parameter names to remove everywhere
-		allowSites: [],         // sites left completely alone
+		allowSites: [],         // sites whose links and copies are left alone
 		copyMode: 'ai',         // scrub copied text: 'off' | 'ai' | 'all'
 		aiSites: [],            // extra hosts treated as AI sites
 		txtHidden: true,        // invisible / watermark characters
@@ -153,7 +153,8 @@
 	function withDefaults(stored) {
 		const s = Object.assign({}, DEFAULTS);
 		for (const k of Object.keys(DEFAULTS)) {
-			if (stored && stored[k] !== undefined && typeof stored[k] === typeof DEFAULTS[k]) s[k] = stored[k];
+			const v = stored ? stored[k] : undefined;
+			if (v !== undefined && typeof v === typeof DEFAULTS[k] && Array.isArray(v) === Array.isArray(DEFAULTS[k])) s[k] = v;
 		}
 		s.customParams = normalizeParams(s.customParams);
 		s.allowSites = normalizeHosts(s.allowSites);
@@ -262,9 +263,11 @@
 		let a, b;
 		try { a = new URL(from); b = new URL(to); } catch (e) { return []; }
 		if (a.origin !== b.origin || a.pathname !== b.pathname) return [];
-		const left = b.search.slice(1).split('&').filter(Boolean);
+		// The browser rewrites what it keeps: "x" comes back as "x=" and "&&" as "&=&".
+		const pairs = (u) => u.search.slice(1).split('&').map((p) => p.includes('=') ? p : p + '=').filter((p) => p !== '=');
+		const left = pairs(b);
 		const removed = [];
-		for (const pair of a.search.slice(1).split('&').filter(Boolean)) {
+		for (const pair of pairs(a)) {
 			const i = left.indexOf(pair);
 			if (i >= 0) left.splice(i, 1); else removed.push(pairKey(pair));
 		}

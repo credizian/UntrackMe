@@ -40,6 +40,10 @@ test('diffRemoved recognises only pure tracker removals', () => {
 	assert.deepEqual(UM.diffRemoved('https://a.com/p?x=1', 'https://a.com/p'), []);
 	assert.deepEqual(UM.diffRemoved('https://a.com/p?utm_source=n', 'https://a.com/other'), []);
 	assert.deepEqual(UM.diffRemoved('https://a.com/p?utm_source=n', 'https://a.com/p?y=2'), []);
+	// Chrome's removeParams turns a bare "x" into "x=" and an empty pair into "="
+	assert.deepEqual(UM.diffRemoved('https://a.com/p?x&utm_source&y=', 'https://a.com/p?x=&y='), ['utm_source']);
+	assert.deepEqual(UM.diffRemoved('https://a.com/p?a=1&&b=2&fbclid=3', 'https://a.com/p?a=1&=&b=2'), ['fbclid']);
+	assert.deepEqual(UM.diffRemoved('https://a.com/p?x&utm_source=n', 'https://a.com/p?z='), []);
 });
 
 test('removes invisible characters', () => {
@@ -108,6 +112,7 @@ test('cleaning is idempotent and reports counts', () => {
 test('settings are normalised', () => {
 	const s = UM.withDefaults({ enabled: 'yes', copyMode: 'bogus', allowSites: ['https://www.Example.com/path', 'bad host'], customParams: ['foo=1', 'a b'] });
 	assert.equal(s.enabled, true);
+	assert.deepEqual(UM.withDefaults({ customParams: { a: 1 }, allowSites: 'x' }).customParams, []);
 	assert.equal(s.copyMode, 'ai');
 	assert.deepEqual(s.allowSites, ['example.com']);
 	assert.deepEqual(s.customParams, ['foo']);

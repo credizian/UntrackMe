@@ -1,5 +1,5 @@
 // UntrackMe background worker (Chrome service worker / Firefox event page).
-// Everything here is event driven: no timers, no polling, no network requests.
+// Everything here is event driven: no polling and no network requests.
 'use strict';
 
 if (typeof importScripts === 'function') importScripts('core.js');
@@ -39,6 +39,12 @@ async function doSync() {
 	settingsCache = null;
 	const s = await getSettings();
 	const active = await isActive();
+
+	// The browser can drop alarms when it restarts, so the one that ends a
+	// pause is set again here; a pause that already ran out is cleared.
+	const { pausedUntil } = await chrome.storage.local.get('pausedUntil');
+	if (pausedUntil > Date.now()) await chrome.alarms.create('resume', { when: pausedUntil });
+	else if (pausedUntil) await chrome.storage.local.remove('pausedUntil');
 
 	const old = await chrome.declarativeNetRequest.getDynamicRules();
 	await chrome.declarativeNetRequest.updateDynamicRules({
@@ -186,7 +192,7 @@ async function copyClean(tab, frameId, kind, url) {
 			if (UM.describe(res.result.counts)) recordCopy(res.result.counts, host);
 		}
 	} catch (e) { /* pages the browser does not let extensions touch */ }
-	await chrome.action.setBadgeText({ tabId: tab.id, text: ok ? '✓' : '!' });
+	await chrome.action.setBadgeText({ tabId: tab.id, text: ok ? '\u2713' : '!' });
 	await new Promise((r) => setTimeout(r, 1200));
 	await chrome.action.setBadgeText({ tabId: tab.id, text: null }).catch(() => {});
 }
@@ -231,10 +237,5 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.runtime.onInstalled.addListener(syncAll);
-chrome.runtime.onStartup.addListener(async () => {
-	// A pause that ran out while the browser was closed.
-	const { pausedUntil } = await chrome.storage.local.get('pausedUntil');
-	if (pausedUntil && pausedUntil <= Date.now()) await chrome.storage.local.remove('pausedUntil');
-	syncAll();
-});
+chrome.runtime.onStartup.addListener(syncAll);
 if (chrome.permissions && chrome.permissions.onAdded) chrome.permissions.onAdded.addListener(syncAll);

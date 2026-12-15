@@ -65,6 +65,7 @@ About 27 AI chat sites are built in (ChatGPT, Claude, Gemini, Copilot, Perplexit
 | Permission | Why it is needed |
 | --- | --- |
 | `declarativeNetRequestWithHostAccess` | Hands the browser a set of rules so the browser itself removes tracking parameters, and applies the optional referrer, GPC and ping rules. |
+| `clipboardWrite` | Lets the right-click menu and the keyboard shortcut put the cleaned link or text on the clipboard. UntrackMe never reads the clipboard. |
 | `webRequest` | Read-only. Used solely to notice when a link was cleaned so it can be counted. Nothing is blocked or changed through it. |
 | `storage` | Saves your settings and the statistics. |
 | `scripting` | Registers the copy-scrubbing script on the sites you chose, and runs the copy action for the right-click menu and the shortcut. |

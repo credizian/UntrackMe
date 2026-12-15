@@ -95,7 +95,7 @@ function renderScrub() {
 		nodes.push(mark);
 		last = m.index + m[0].length;
 	}
-	nodes.push(sample.slice(last) + (input.length > sample.length ? '…' : ''));
+	nodes.push(sample.slice(last) + (input.length > sample.length ? '\u2026' : ''));
 	reveal.replaceChildren(...nodes);
 	reveal.hidden = !r.counts.hidden && !r.counts.spaces;
 }
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 		chrome.storage.sync.set({ allowSites: e.target.checked ? rest.concat(host) : rest });
 	});
 	$('copyLink').addEventListener('click', async () => {
-		const r = UM.cleanUrl(tab.url, { customParams: settings.customParams });
+		const r = UM.cleanUrl(tab.url, UM.textOpts(settings));
 		await navigator.clipboard.writeText(r.url);
 		flash($('copyLink'), r.removed.length ? 'Copied, ' + r.removed.length + ' removed' : 'Copied');
 	});

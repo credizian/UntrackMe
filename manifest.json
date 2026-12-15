@@ -24,6 +24,7 @@
 	"permissions": [
 		"declarativeNetRequestWithHostAccess",
 		"webRequest",
+		"clipboardWrite",
 		"storage",
 		"scripting",
 		"contextMenus",
