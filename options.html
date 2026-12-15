@@ -1,23 +1,181 @@
-<!DOCTYPE html>
-<html>
-	<head>
-		<title>UntrackMe Options</title>
-		<style>
-			body: { padding: 10px; }
-		</style>
-	</head>
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>UntrackMe options</title>
+	<link rel="stylesheet" href="css/ui.css">
+</head>
+<body class="options">
+	<header>
+		<h1>Untrack<b>_ME</b></h1>
+		<span id="saved" role="status" aria-live="polite">Saved</span>
+	</header>
+	<p class="muted">Changes are saved as you make them.</p>
 
-	<body>
-		<label>
-			<input type="checkbox" id="refererBlock">Enable referrer blocking
+	<fieldset>
+		<legend>Links</legend>
+		<label class="opt">
+			<input type="checkbox" data-key="stripParams">
+			<span>Clean links
+				<small>Remove tracking parameters from links as you browse.</small>
+			</span>
 		</label>
+		<div class="field">
+			<label for="customParams">Extra parameters to remove</label>
+			<textarea id="customParams" data-key="customParams" data-list="params" spellcheck="false" autocapitalize="off" aria-describedby="customParamsHelp" placeholder="example_id"></textarea>
+			<small id="customParamsHelp">Parameter names to remove on every site, one per line. Names are case sensitive.</small>
+		</div>
+		<div class="field">
+			<label for="allowSites">Sites to leave alone</label>
+			<textarea id="allowSites" data-key="allowSites" data-list="hosts" spellcheck="false" autocapitalize="off" aria-describedby="allowSitesHelp" placeholder="example.com"></textarea>
+			<small id="allowSitesHelp">Links to these sites are not cleaned and text copied on them is not scrubbed. One per line, subdomains included.</small>
+		</div>
+	</fieldset>
 
-		<br>
-		<br>
+	<fieldset>
+		<legend>Copied text</legend>
+		<div role="radiogroup" aria-label="Scrub copied text">
+			<label class="opt">
+				<input type="radio" name="copyMode" value="off" data-key="copyMode">
+				<span>Off
+					<small>Copied text is never changed.</small>
+				</span>
+			</label>
+			<label class="opt">
+				<input type="radio" name="copyMode" value="ai" data-key="copyMode">
+				<span>AI chat sites only (default)
+					<small>Scrub text you copy on the AI sites listed below.</small>
+				</span>
+			</label>
+			<label class="opt">
+				<input type="radio" name="copyMode" value="all" data-key="copyMode">
+				<span>Every site
+					<small>Scrub text you copy on any page.</small>
+				</span>
+			</label>
+		</div>
+		<p class="field sub"><small>After changing this, reload tabs that are already open.</small></p>
+		<details class="field sub">
+			<summary id="aiSummary">Built-in AI sites</summary>
+			<p class="muted" id="aiBuiltin"></p>
+		</details>
+		<div class="field sub">
+			<label for="aiSites">Extra AI sites</label>
+			<textarea id="aiSites" data-key="aiSites" data-list="hosts" spellcheck="false" autocapitalize="off" aria-describedby="aiSitesHelp" placeholder="chat.example.com"></textarea>
+			<small id="aiSitesHelp">More sites to treat as AI chat sites, one per line, subdomains included.</small>
+		</div>
 
-		<div id="status"></div>
-		<button id="save">Save</button>
+		<p class="field"><small>What to clean. These choices also apply to the Scrub text tool in the popup and to "Copy selection as clean text" in the right-click menu.</small></p>
+		<label class="opt">
+			<input type="checkbox" data-key="txtHidden">
+			<span>Hidden characters
+				<small>Remove invisible and watermark characters. Emoji and scripts that need joiners, such as Persian, Arabic and Hindi, are kept intact.</small>
+			</span>
+		</label>
+		<label class="opt">
+			<input type="checkbox" data-key="txtSpaces">
+			<span>Odd spaces
+				<small>Turn unusual spaces and hyphens, such as the narrow no-break space, into ordinary ones.</small>
+			</span>
+		</label>
+		<label class="opt">
+			<input type="checkbox" data-key="txtCitations">
+			<span>Citation markers
+				<small>Remove leaked citation codes from ChatGPT, Gemini, DeepSeek, Grok and Claude.</small>
+			</span>
+		</label>
+		<label class="opt">
+			<input type="checkbox" data-key="txtLinks">
+			<span>Links in copied text
+				<small>Remove tracking parameters such as utm_source=chatgpt.com from links inside the text.</small>
+			</span>
+		</label>
+		<label class="opt">
+			<input type="checkbox" data-key="txtNumeric">
+			<span>Numbered references
+				<small>Remove markers like [1] or [2, 3] after words. Off by default: it may also strip things like arr[0] at the end of a word.</small>
+			</span>
+		</label>
+		<label class="opt">
+			<input type="checkbox" data-key="txtPunct">
+			<span>Plain punctuation
+				<small>Turn curly quotes, em dashes and ellipses into plain ASCII. Off by default.</small>
+			</span>
+		</label>
+		<label class="opt">
+			<input type="checkbox" data-key="copyToast">
+			<span>Show a note when something was removed
+				<small>A small message in the corner of the page says what was cleaned from your copy.</small>
+			</span>
+		</label>
+	</fieldset>
 
-		<script src="js/options.js"></script>
-	</body>
+	<fieldset>
+		<legend>More privacy</legend>
+		<p class="field"><small>All off by default. These are not affected by "Sites to leave alone".</small></p>
+		<label class="opt">
+			<input type="checkbox" data-key="stripReferrer">
+			<span>Hide the referrer
+				<small>Do not send the Referer header when you navigate to a different site, so it cannot see where you came from.</small>
+			</span>
+		</label>
+		<label class="opt">
+			<input type="checkbox" data-key="sendGPC">
+			<span>Send Global Privacy Control
+				<small>Add the "Sec-GPC: 1" header to requests, which tells sites you do not want your data sold or shared.</small>
+			</span>
+		</label>
+		<label class="opt">
+			<input type="checkbox" data-key="blockPings">
+			<span>Block tracking pings
+				<small>Block hyperlink-audit pings and sendBeacon requests. In rare cases this can break a site feature that depends on its own analytics.</small>
+			</span>
+		</label>
+	</fieldset>
+
+	<fieldset>
+		<legend>Interface</legend>
+		<label class="opt">
+			<input type="checkbox" data-key="contextMenu">
+			<span>Right-click menu
+				<small>Add "Copy clean link" and "Copy selection as clean text" to the right-click menu.</small>
+			</span>
+		</label>
+		<label class="opt">
+			<input type="checkbox" data-key="showBadge">
+			<span>Counter on the toolbar icon
+				<small>Show the total number of links cleaned and copies scrubbed on the icon.</small>
+			</span>
+		</label>
+		<p class="field"><small>Keyboard shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copies a clean link to the current page. You can change it in your browser's extension shortcut settings.</small></p>
+	</fieldset>
+
+	<fieldset>
+		<legend>Statistics</legend>
+		<div class="tiles field">
+			<div class="tile"><b id="nLinks">0</b><span>links cleaned</span></div>
+			<div class="tile"><b id="nCopies">0</b><span>copies scrubbed</span></div>
+		</div>
+		<p class="field muted" id="since"></p>
+		<div class="field" id="topBox" hidden>
+			<p id="topTitle">Most removed parameters</p>
+			<ul id="top" aria-labelledby="topTitle"></ul>
+		</div>
+		<p class="field"><button type="button" id="reset">Reset statistics</button></p>
+		<p class="field"><small>Statistics are kept on this device only.</small></p>
+	</fieldset>
+
+	<fieldset>
+		<legend>About</legend>
+		<p class="field">UntrackMe <span id="version"></span></p>
+		<p class="field">Free, open source, no accounts, no analytics. UntrackMe sends nothing anywhere. Your settings are kept in the browser's own extension storage, which the browser syncs between your devices if you use its sync.</p>
+		<p class="field">Source code: <a href="https://github.com/credizian/UntrackMe" target="_blank" rel="noopener noreferrer">github.com/credizian/UntrackMe</a></p>
+		<p class="field">Contact: <a href="mailto:doyouhavemypermission@gmail.com">doyouhavemypermission@gmail.com</a></p>
+	</fieldset>
+
+	<script src="js/core.js"></script>
+	<script src="js/legacy.js"></script>
+	<script src="js/options.js"></script>
+</body>
 </html>
