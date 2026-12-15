@@ -1,32 +1,70 @@
 <!doctype html>
-<html>
-	<head>
-		<style type="text/css">
-			body {
-				font-family: arial;
-				font-size: 12px;
-			}
-		</style>
-		
-		<title>UntrackMe</title>
-	</head>
-	<body style="width: 300px; margin-left: 12px;">
-		<h2 style="color: rgb(234,27,100);text-align: center;">UntrackMe</h2>
-		<hr>
-		<h3 id="untrackedCount" style="color: green;text-align: center;"></h3>
-		<hr>
-		<button id="delayButton" style="text-align: center;">Pause for 3 mins</button>
-		<hr>
-		<button id="go-to-options">Go to options</button>
-		<hr>
-		<p><strong>What does UntrackMe do?</strong> The extension removes tracking info from URLs to prevent companies from getting more data about you than you want them to!</p>
-		
-		<p><strong>Get in touch:</strong> doyouhavemypermission@gmail.com</p>
-		<p><strong>FAQs:</strong> <a href="http://bit.ly/2lIcJeh" target="_blank">Google Docs link</a></p>
-		
-		<p>Created by the makers of <a href="https://www.powrofyou.com" target="_blank">Powr of You</a>&reg;</p>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>UntrackMe</title>
+	<link rel="stylesheet" href="css/ui.css">
+</head>
+<body class="popup">
+	<div class="row">
+		<h1 class="grow">Untrack<b>_ME</b></h1>
+		<label class="switch" title="Turn UntrackMe on or off">
+			<input type="checkbox" id="enabled" aria-label="UntrackMe enabled">
+			<span></span>
+		</label>
+	</div>
+	<p id="status"></p>
 
-		<script type="text/javascript" src="js/popup.js"></script>
-	</body>
+	<div class="notice" id="perm" hidden>
+		<p>UntrackMe needs permission to clean links on the sites you visit.</p>
+		<p style="margin-top:6px"><button class="primary" id="grant">Allow on all sites</button></p>
+	</div>
 
+	<section class="tiles">
+		<div class="tile"><b id="nLinks">0</b><span>links cleaned</span></div>
+		<div class="tile"><b id="nCopies">0</b><span>copies scrubbed</span></div>
+	</section>
+
+	<section id="site" hidden>
+		<div class="row">
+			<span class="grow ellipsis" id="host"></span>
+			<label class="row"><input type="checkbox" id="skipSite"> Skip this site</label>
+		</div>
+		<div class="row" style="margin-top:8px">
+			<button class="primary" id="copyLink">Copy clean link</button>
+			<span class="grow"></span>
+			<button id="pause5">Pause 5 min</button>
+			<button id="pause60">1 hour</button>
+		</div>
+	</section>
+
+	<section>
+		<h2>Scrub text</h2>
+		<textarea id="scrubIn" placeholder="Paste text copied from an AI chat to see and remove what is hidden in it" aria-label="Text to scrub"></textarea>
+		<div id="scrubOut" hidden>
+			<p id="scrubReport"></p>
+			<div id="reveal"></div>
+			<div class="row" style="margin-top:8px">
+				<button class="primary" id="scrubCopy">Copy clean text</button>
+				<button id="scrubClear">Clear</button>
+			</div>
+		</div>
+	</section>
+
+	<section id="recentBox" hidden>
+		<details>
+			<summary class="muted">Recent activity (this browser session)</summary>
+			<ul id="recent"></ul>
+		</details>
+	</section>
+
+	<footer>
+		<a href="#" id="options">Options</a>
+		<span id="version"></span>
+	</footer>
+
+	<script src="js/core.js"></script>
+	<script src="js/legacy.js"></script>
+	<script src="js/popup.js"></script>
+</body>
 </html>

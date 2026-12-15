@@ -1,34 +1,46 @@
 {
-	"manifest_version": 2,
+	"manifest_version": 3,
 	"name": "UntrackMe",
 	"short_name": "UntrackMe",
-	"description": "Removes the part of the URLs that is used to track you on the web",
+	"description": "Removes tracking from links and scrubs hidden characters and citation junk from text you copy out of AI chats.",
+	"version": "2.0.0",
+	"homepage_url": "https://github.com/credizian/UntrackMe",
 	"icons": {
 		"128": "icon-128.png"
 	},
-	"web_accessible_resources": [
-		"icon-128.png"
-	],
-	"version": "1.2.1",
-	"author": "qurb.xyz",
-	"homepage_url": "http://qurb.xyz",
-	"browser_action": {
-		"default_icon" : "icon.png",
-		"default_title": "Protecting you from being tracked",
+	"action": {
+		"default_icon": "icon.png",
+		"default_title": "UntrackMe",
 		"default_popup": "popup.html"
 	},
 	"background": {
-		"scripts":[
-			"js/background.js"
-		]},
+		"service_worker": "js/background.js",
+		"scripts": ["js/core.js", "js/background.js"]
+	},
 	"options_ui": {
-	    "page": "options.html",
-	    "chrome_style": true
-  	},
+		"page": "options.html",
+		"open_in_tab": true
+	},
 	"permissions": [
-		"*://*/*",
+		"declarativeNetRequestWithHostAccess",
 		"webRequest",
-		"webRequestBlocking",
-		"notifications"
-	]
+		"storage",
+		"scripting",
+		"contextMenus",
+		"alarms"
+	],
+	"host_permissions": ["<all_urls>"],
+	"commands": {
+		"copy-clean-url": {
+			"suggested_key": { "default": "Alt+Shift+C" },
+			"description": "Copy a clean link to the current page"
+		}
+	},
+	"minimum_chrome_version": "121",
+	"browser_specific_settings": {
+		"gecko": {
+			"strict_min_version": "128.0",
+			"data_collection_permissions": { "required": ["none"] }
+		}
+	}
 }
